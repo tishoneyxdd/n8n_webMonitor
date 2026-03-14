@@ -4,7 +4,6 @@
 
 ![n8n](https://img.shields.io/badge/Built%20with-n8n-orange?style=flat-square)
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-blue?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 ![Free](https://img.shields.io/badge/Cost-100%25%20Free-brightgreen?style=flat-square)
 
 ---
