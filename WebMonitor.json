@@ -1,0 +1,517 @@
+{
+  "name": "WebMonitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "4d1afa62-3770-4fd6-8119-9d6ec9e74e9c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://the-internet.herokuapp.com/status_codes/301",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        -96
+      ],
+      "id": "c6cb9904-9b3b-40df-b676-64a7f54df6a8",
+      "name": "HTTP Request",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fea7bd72-ca73-4eb7-a0ce-6ee3b8a1b689",
+              "leftValue": "={{ $json.error.status }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "00c570ba-d137-41c2-9f73-539475ffa16d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dbad9df4-c81e-47ff-9a20-3d676463fb18",
+              "name": "url",
+              "value": "https://the-internet.herokuapp.com/status_codes/301",
+              "type": "string"
+            },
+            {
+              "id": "c9dc5ece-fb75-474f-ba1a-59466faeda3b",
+              "name": "statusCode",
+              "value": "={{ $json.error?.status ?? $json.statusCode ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "e25c63cc-d231-468d-a6fd-a54c29fc4f16",
+              "name": "errorType",
+              "value": "={{ 'Status ' + ($json.error?.status ?? $json.statusCode) + ' error on ' + ($json.error?.name ?? 'HTTP Request') + '. Server returned a redirect/error response.' }}",
+              "type": "string"
+            },
+            {
+              "id": "c2046bf9-551a-4bea-9025-679ce814bc49",
+              "name": "errorName",
+              "value": "={{ $json.error?.name ?? 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "885c83d3-ab8e-487b-8ad0-e2bfe64f1585",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "74bcc0a4-e727-4363-a11a-cac348372879",
+              "name": "errorType",
+              "value": "={{ $json.error?.status === 301 ? 'Redirect Error' : 'HTTP Error' }}",
+              "type": "string"
+            },
+            {
+              "id": "efd35830-8383-41e9-afd2-a40a1ca74ae4",
+              "name": "errorMessage",
+              "value": "={{ 'Status ' + $json.error.status + ' - ' + $json.error.name + ': Server returned error response.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "80a9527b-d3dd-4b17-b6ba-6a26cd9824b6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert SRE engineer. Analyze this website incident and diagnose it.\n\nIncident Details:\n- URL: {{ $json.url }}\n- Status Code: {{ $json.statusCode }}\n- Error Type: {{ $json.errorType }}\n- Error Message: {{ $json.errorMessage }}\n- Time: {{ $json.timestamp }}\n\nProvide:\n1. SEVERITY: (P1/P2/P3)\n2. LIKELY CAUSE: (1 sentence)\n3. IMPACT: (who is affected)\n4. RECOMMENDED FIX: (2-3 clear steps)\n5. ESTIMATED RESOLUTION TIME:\n\nBe concise and technical."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "8e7c71b0-8910-44fd-ab73-594e8e4d5a0a",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "e3YYX6SnPh8kCA6C",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "tishoneyxdd",
+          "mode": "list",
+          "cachedResultName": "tishoneyxdd",
+          "cachedResultUrl": "https://github.com/tishoneyxdd"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "incidentTracker",
+          "mode": "list",
+          "cachedResultName": "incidentTracker",
+          "cachedResultUrl": "https://github.com/tishoneyxdd/incidentTracker"
+        },
+        "title": "={{ '[' + $json.errorType + '] ' + $json.url + ' is down' }}",
+        "body": "=## Incident Report\n\n**URL:** {{ $json.url }}\n**Status Code:** {{ $json.statusCode }}\n**Error Type:** {{ $json.errorType }}\n**Error Message:** {{ $json.errorMessage }}\n**Detected At:** {{ $json.timestamp }}\n\n## AI Diagnosis\n{{ $json.aiDiagnosis }}\n\n---\n*Auto-generated by n8n monitoring system*",
+        "labels": [],
+        "assignees": []
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        -96
+      ],
+      "id": "ee21c614-b9f7-4a64-b3d8-5c1b5466998b",
+      "name": "Create an issue",
+      "webhookId": "a1c4bc16-24e8-438f-8a6e-2c077ca9c3c9",
+      "credentials": {
+        "githubApi": {
+          "id": "J1re1woBTaWGQh9R",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c93c8b8-4005-4e0f-bef8-10c9f77d151b",
+              "name": "url",
+              "value": "={{ $('Edit Fields').item.json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "4e5a11cf-eba8-4a5b-9903-a2a16dca7c04",
+              "name": "statusCode",
+              "value": "={{ $('Edit Fields').item.json.statusCode }}",
+              "type": "string"
+            },
+            {
+              "id": "f6e9bf5d-78e7-4be4-b896-c8f79c8922af",
+              "name": "errorType",
+              "value": "={{ $('Edit Fields').item.json.errorType }}",
+              "type": "string"
+            },
+            {
+              "id": "2016d3fc-aa30-417c-87f9-7cddc8af3794",
+              "name": "errorMessage",
+              "value": "={{ $('Edit Fields').item.json.errorMessage }}",
+              "type": "string"
+            },
+            {
+              "id": "83b1a7f6-c7d9-47fa-9889-fdd1d7c94013",
+              "name": "timestamp",
+              "value": "={{ $('Edit Fields').item.json.timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "5817c991-4647-48c8-ab74-45a12d679326",
+              "name": "aiDiagnosis",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "eaf5ff83-ca69-43cd-bb08-0e4427bb1cb2",
+      "name": "Merge data"
+    },
+    {
+      "parameters": {
+        "chatId": "1004495840",
+        "text": "=🚨 INCIDENT DETECTED\n\nURL: {{ $json.url }}\nStatus: {{ $json.statusCode }}\nError Type: {{ $json.errorType }}\nTime: {{ $json.timestamp }}\n\n🤖 AI DIAGNOSIS:\n{{ $json.aiDiagnosis }}\n\n🎫 GitHub Ticket: https://github.com/tishoneyxdd/incidentTracker/issues\n\n\n",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        80
+      ],
+      "id": "45353bff-3a3c-483a-9b0b-0e5ea176c1fe",
+      "name": "Send a text message",
+      "webhookId": "f557cc84-1076-49f7-ade5-2231bbb9bb83",
+      "credentials": {
+        "telegramApi": {
+          "id": "dQqdGaxyg5uyy6Uk",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1f5UHrytuVv_jzmfhcQUsX_fRDKgWbAv4TBVzxUDc-x4",
+          "mode": "list",
+          "cachedResultName": "Incident Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f5UHrytuVv_jzmfhcQUsX_fRDKgWbAv4TBVzxUDc-x4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f5UHrytuVv_jzmfhcQUsX_fRDKgWbAv4TBVzxUDc-x4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Edit Fields').item.json.timestamp }}",
+            "AI Diagnosis": "={{ $('Merge data').item.json.aiDiagnosis}}",
+            "URL": "={{ $('Edit Fields').item.json.url }}",
+            "Error Type": "={{ $('Edit Fields').item.json.errorType }}",
+            "Error Message": "={{ $('Edit Fields').item.json.errorMessage }}",
+            "Status Code": "={{ $('Edit Fields').item.json.statusCode }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status Code",
+              "displayName": "Status Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Type",
+              "displayName": "Error Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Diagnosis",
+              "displayName": "AI Diagnosis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1888,
+        80
+      ],
+      "id": "45d9596e-80a5-4c03-ad42-073a32c0642c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZwUhDXSn8LSi9c6U",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nconst cleanDiagnosis = item.aiDiagnosis\n  .replace(/\\*\\*/g, '')\n  .replace(/\\*/g, '')\n  .replace(/\\_\\_/g, '')\n  .replace(/\\_/g, '')\n  .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, '$1')\n  .replace(/`/g, '');\n\nreturn [{\n  json: {\n    ...item,\n    aiDiagnosis: cleanDiagnosis\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        -96
+      ],
+      "id": "a13eba07-3190-432d-a8e2-9bcc392e2c14",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Merge data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge data": {
+      "main": [
+        [
+          {
+            "node": "Create an issue",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "78bd2f4b-b871-4987-a6ed-06954d56045f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a6bd8a5ca2324582357b942545d01c5d5b4a226068051d26b9b80ecd89269c56"
+  },
+  "id": "BssLv136ZIctwB2I",
+  "tags": []
+}
