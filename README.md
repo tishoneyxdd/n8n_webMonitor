@@ -252,14 +252,6 @@ In the Google Gemini node, switch from `gemini-2.5-flash` to `gemini-1.5-pro` fo
 - **OAuth2 authentication** setup
 - **Free-tier cloud services** architecture
 
----
-
-## License
-
-MIT — free to use, modify, and distribute.
-
----
-
 ## Author
 
 Built by [@tishoneyxdd](https://github.com/tishoneyxdd)
